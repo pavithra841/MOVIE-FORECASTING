@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Analysis</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #0d0d1a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #1a1a2e;
+      padding: 30px;
+      border-radius: 15px;
+      width: 500px;
+      max-width: 90%;
+      box-shadow: 0 0 15px rgba(255,255,255,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #ffcc00;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      padding: 10px;
+      font-size: 1rem;
+      resize: none;
+      outline: none;
+    }
+
+    button {
+      background-color: #ffcc00;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    .result-box {
+      margin-top: 20px;
+      background-color: #111;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .label {
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+
+    .value {
+      font-size: 1.2rem;
+      color: #ffcc00;
+    }
+
+    .back-btn {
+      margin-top: 20px;
+      background: transparent;
+      border: 1px solid #ffcc00;
+      color: #ffcc00;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="movieTitle">Review Analysis</h1>
+
+    <textarea id="reviewText" placeholder="Write your review here..."></textarea>
+    <button onclick="analyzeReview()">Analyze Review</button>
+
+    <div class="result-box" id="results" style="display:none;">
+      <div class="label">🎭 Sentiment</div>
+      <div class="value" id="sentiment"></div>
+
+      <div class="label">📊 Sentiment Score</div>
+      <div class="value" id="sentimentScore"></div>
+
+      <div class="label">😊 Emotion</div>
+      <div class="value" id="emotion"></div>
+
+      <div class="label">💫 Emotion Score</div>
+      <div class="value" id="emotionScore"></div>
+    </div>
+
+    <button class="back-btn" onclick="goBack()">⬅ Back to Search</button>
+  </div>
+
+  <script>
+    const movie = JSON.parse(localStorage.getItem("selectedMovie"));
+    if (movie) {
+        document.getElementById("movieTitle").textContent = 'Analyze: ${movie.Title}';}
+
+
+    function goBack() {
+      window.location.href = "index.html";
+    }
+
+    function analyzeReview() {
+      const text = document.getElementById("reviewText").value.trim();
+      if (!text) {
+        alert("Please enter a review!");
+        return;
+      }
+
+      const positiveWords = ["good", "great", "excellent", "love", "amazing", "fantastic"];
+      const negativeWords = ["bad", "boring", "poor", "worst", "terrible", "waste"];
+      const emotionMap = {
+        joy: ["good", "love", "happy", "excellent"],
+        sadness: ["bad", "sad", "boring", "poor"],
+        anger: ["angry", "hate", "worst"],
+      };
+
+      let pos = 0, neg = 0;
+      positiveWords.forEach(w => text.includes(w) && pos++);
+      negativeWords.forEach(w => text.includes(w) && neg++);
+
+      let sentiment = pos >= neg ? "Positive" : "Negative";
+      let sentimentScore = Math.abs(pos - neg) / (text.split(" ").length || 1);
+      let emotion = "neutral", emotionScore = Math.random().toFixed(3);
+
+      for (const [emo, words] of Object.entries(emotionMap)) {
+        if (words.some(w => text.includes(w))) {
+          emotion = emo;
+          break;
+        }
+      }
+
+      document.getElementById("results").style.display = "block";
+      document.getElementById("sentiment").textContent = sentiment;
+      document.getElementById("sentimentScore").textContent = sentimentScore.toFixed(4);
+      document.getElementById("emotion").textContent = emotion;
+      document.getElementById("emotionScore").textContent = emotionScore;
+    }
+  </script>
+</body>
+</html>
